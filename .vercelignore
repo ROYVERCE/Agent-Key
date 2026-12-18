@@ -1,0 +1,9 @@
+legacy
+node_modules
+backend/data
+backend/node_modules
+frontend/node_modules
+frontend/dist
+frontend/.env
+frontend/*.tsbuildinfo
+.DS_Store

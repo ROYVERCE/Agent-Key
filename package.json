@@ -1,0 +1,23 @@
+{
+  "name": "agentkey",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AGENTKEY — one owner account to register AI agents, issue scoped permissions and check every agent request before it runs.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "node scripts/dev-web2.mjs",
+    "dev:backend": "npm run dev:web2 -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "test": "npm run test:web2 && npm run test:frontend",
+    "test:web2": "npm run test:web2 -w backend",
+    "test:frontend": "npm test -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "check:site": "npm run check -w frontend"
+  }
+}

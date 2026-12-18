@@ -1,0 +1,28 @@
+export interface Faq { q: string; a: string }
+
+export const FAQS: Faq[] = [
+  { q: "What is AGENTKEY?",
+    a: "AGENTKEY gives an AI agent an identity under your sign-in and lets you grant it narrow permissions that expire. A product can ask one question before letting the agent act: is this action allowed right now?" },
+  { q: "Do I need a wallet or cryptocurrency?",
+    a: "No. You create an account with email and password. That account is the control for every agent. There is no token, no blockchain and no network fee." },
+  { q: "What is the owner key?",
+    a: "It is the unique identity of your sign-in. Every permission is signed for that key, so a proof from someone else's account cannot pass. You can see it in Settings. It is not your password." },
+  { q: "Which products can use it?",
+    a: "Any product that can make an HTTPS request. A health app can check a chart-reading agent. A fintech app can check a payout request against a spending cap. A help desk can check a ticket agent. Your own API can do the same before it runs an action." },
+  { q: "How do I stop an agent?",
+    a: "Open the agent and choose Pause, Invalidate all permissions, or Revoke permanently. You can also revoke a single permission. The next verification uses that decision immediately." },
+  { q: "What happens if the service cannot complete a check?",
+    a: "Verification fails closed. If a check cannot be completed, the answer is a rejection, never an approval." },
+  { q: "Does a spending cap move money?",
+    a: "No. A spending cap is a rule the product can check, such as refusing a payout request above $10. AGENTKEY does not hold or send funds." },
+  { q: "How much does it cost?",
+    a: "There is a Free plan with 2 agents and 1,000 verification checks a month. Starter is $10 a month and Pro is $25 a month, about half of ChatGPT Plus for your agent controls. Paid plans are activated by hand during early access. See the Pricing page for the full list." },
+  { q: "Is AGENTKEY audited?",
+    a: "No. AGENTKEY has not been professionally security audited. Use it to control agents you are testing. Do not rely on it to protect real patient data or real money without doing your own security review." },
+  { q: "How does a developer integrate it?",
+    a: "Send a POST request to /api/v1/verify with your verification key, the agent ID, the requested action and resource, and the proof copied from Permissions. The response says approved or rejected and why. The API documentation page has the full request format and every rejection reason." },
+  { q: "Where is my data stored and can I delete it?",
+    a: "Accounts, agents, permissions, logs and contact messages are stored in a managed Redis database (Upstash) used by the AGENTKEY API hosted on Vercel. They are not written to a public blockchain. You can ask us to delete your data through the Contact page, by email or on WhatsApp." },
+  { q: "How do I reach the team?",
+    a: "Use the Contact page, email classicroykizzy@gmail.com, or send a WhatsApp message to +255 614 303 771. We reply to every message." },
+];

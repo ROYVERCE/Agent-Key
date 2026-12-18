@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.vercel
+.wrangler
+cache
+artifacts
+coverage
+.DS_Store
+backend/data/
+legacy/
+*.tsbuildinfo

@@ -1,0 +1,26 @@
+{
+  "name": "agentkey-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/web2/server.ts",
+    "dev:web2": "tsx watch src/web2/server.ts",
+    "start": "tsx src/web2/server.ts",
+    "start:web2": "tsx src/web2/server.ts",
+    "test": "vitest run --config vitest.web2.config.ts",
+    "test:web2": "vitest run --config vitest.web2.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "hono": "^4.6.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}
