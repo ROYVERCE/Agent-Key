@@ -62,6 +62,19 @@ export default function AgentDetails() {
         <Row k="Registered">{fmtDate(agent.createdAt)}</Row>
       </dl>
 
+      <section className="card mt-5 p-5" aria-labelledby="connect-h">
+        <h2 id="connect-h" className="text-lg font-semibold">Connect this agent to your product</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          The agent does not call AGENTKEY directly. Give the permission proof to the agent, then have your product's server check that proof before it performs the action.
+        </p>
+        <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          <li className="neo-inset p-4"><p className="text-xs text-accent-strong">1 · Authorize</p><p className="mt-1 text-sm">Create a permission for this agent with the exact action and resource.</p><Link className="mt-3 inline-block text-sm text-accent-strong underline" to={`/app/permissions?new=1&agent=${agent.id}`}>Create permission</Link></li>
+          <li className="neo-inset p-4"><p className="text-xs text-accent-strong">2 · Pass the proof</p><p className="mt-1 text-sm">Copy the proof from Permissions and provide it to the agent runtime.</p><Link className="mt-3 inline-block text-sm text-accent-strong underline" to="/app/permissions">View permissions</Link></li>
+          <li className="neo-inset p-4"><p className="text-xs text-accent-strong">3 · Gate the action</p><p className="mt-1 text-sm">Your server sends the proof and this agent ID to the verify endpoint. Only continue when approved is true.</p><Link className="mt-3 inline-block text-sm text-accent-strong underline" to="/app/developer">Open integration guide</Link></li>
+        </ol>
+        <p className="mt-4 text-xs leading-relaxed text-muted">Keep the verification API key on your server only. Never put it in a browser or inside an agent prompt.</p>
+      </section>
+
       {agent.status !== "revoked" && (
         <div className="mt-5 flex flex-wrap gap-3">
           <button className="btn-quiet" disabled={!!busy} onClick={() => { setName(agent.name); setDescription(agent.description); setEditing(true); }}>Edit details</button>

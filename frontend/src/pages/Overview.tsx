@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, FileCheck2, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
+import { Bot, CheckCircle2, Circle, FileCheck2, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import { Badge, ErrorNote, Spinner } from "../components/ui";
 import { useSession } from "../hooks/useSession";
@@ -30,6 +30,33 @@ export default function Overview() {
     <>
       <PageHeader title="Overview" description="Every agent on this account, and whether a product would be allowed to use it right now." />
       {err && <div className="mb-4"><ErrorNote>{(err as Error).message}. Start the web server with npm run dev:web2.</ErrorNote></div>}
+      <section className="card mb-6 p-6" aria-labelledby="setup-h">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="setup-h" className="text-lg font-semibold">Your path to a connected agent</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
+              AGENTKEY does not connect directly to an AI model. Your product's server checks each action; the agent carries its permission proof.
+            </p>
+          </div>
+          <Link to="/roadmap" className="text-sm text-accent-strong underline underline-offset-2">View product roadmap</Link>
+        </div>
+        <ol className="mt-5 grid gap-3 sm:grid-cols-2">
+          {[
+            { label: "Create an agent identity", done: list.length > 0, to: "/app/agents", action: "Register an agent" },
+            { label: "Issue a scoped permission", done: permissions.some((p) => permissionState(byId[p.agentId], p) === "active"), to: "/app/permissions?new=1", action: "Issue a permission" },
+            { label: "Add the proof to your agent", done: permissions.some((p) => permissionState(byId[p.agentId], p) === "active"), to: "/app/permissions", action: "Copy a permission proof" },
+            { label: "Verify from your product server", done: (logs.data?.logs ?? []).some((l) => l.approved), to: "/app/developer", action: "Connect your backend" },
+          ].map((step) => (
+            <li key={step.label} className="neo-inset flex items-start gap-3 p-4">
+              {step.done ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-ok" aria-hidden /> : <Circle size={18} className="mt-0.5 shrink-0 text-muted" aria-hidden />}
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{step.label}</p>
+                <Link to={step.to} className="mt-1 inline-block text-sm text-accent-strong underline underline-offset-2">{step.action}</Link>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section aria-label="Totals" className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="neo lift p-5">

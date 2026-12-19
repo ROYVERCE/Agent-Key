@@ -4,6 +4,7 @@ import PublicLayout from "./site/PublicLayout";
 import Landing from "./site/pages/Landing";
 import HowItWorks from "./site/pages/HowItWorks";
 import Pricing from "./site/pages/Pricing";
+import Roadmap from "./site/pages/Roadmap";
 import Docs from "./site/pages/Docs";
 import Faq from "./site/pages/Faq";
 import Contact from "./site/pages/Contact";
@@ -25,6 +26,7 @@ export default function App() {
             <Route index element={<Landing />} />
             <Route path="how-it-works" element={<HowItWorks />} />
             <Route path="pricing" element={<Pricing />} />
+            <Route path="roadmap" element={<Roadmap />} />
             <Route path="docs" element={<Docs />} />
             <Route path="faq" element={<Faq />} />
             <Route path="contact" element={<Contact />} />

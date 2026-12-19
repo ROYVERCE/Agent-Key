@@ -17,19 +17,20 @@ AGENTKEY is a normal Web2 web app (no wallet, no blockchain, no token) that give
 1. [What AGENTKEY does (plain language)](#what-agentkey-does-plain-language)
 2. [Features](#features)
 3. [How it works](#how-it-works)
-4. [Pricing](#pricing)
-5. [API overview](#api-overview)
-6. [Repository structure](#repository-structure)
-7. [Run it locally](#run-it-locally)
-8. [Environment variables](#environment-variables)
-9. [Tests and checks](#tests-and-checks)
-10. [Push the code to GitHub](#push-the-code-to-github)
-11. [Deploy and host on Vercel](#deploy-and-host-on-vercel)
-12. [Custom domain](#custom-domain)
-13. [Troubleshooting](#troubleshooting)
-14. [Security notes](#security-notes)
-15. [Contact](#contact)
-16. [License](#license)
+4. [Product roadmap](#product-roadmap)
+5. [Pricing](#pricing)
+6. [API overview](#api-overview)
+7. [Repository structure](#repository-structure)
+8. [Run it locally](#run-it-locally)
+9. [Environment variables](#environment-variables)
+10. [Tests and checks](#tests-and-checks)
+11. [Push the code to GitHub](#push-the-code-to-github)
+12. [Deploy and host on Vercel](#deploy-and-host-on-vercel)
+13. [Custom domain](#custom-domain)
+14. [Troubleshooting](#troubleshooting)
+15. [Security notes](#security-notes)
+16. [Contact](#contact)
+17. [License](#license)
 
 ---
 
@@ -59,8 +60,9 @@ There is no wallet and no cryptocurrency. It is a normal website with email/pass
 - **Demo workspace**: one click creates a sandbox with 2 agents, 2 permissions and 2 logs so visitors can try it instantly
 - **Contact form** with spam honeypot, plus email and WhatsApp links
 - **SEO ready**: prerendered HTML per page, canonical URLs, sitemap, robots.txt, Open Graph / Twitter cards, JSON-LD
+- **Clear onboarding and roadmap**: guided owner steps, explicit server-side integration guidance, and public product status
 - **Design**: dark neomorphic + glass interface, accessible labels, keyboard focus states, reduced-motion support
-- **Deployable on Vercel**: static site + one serverless API function + Upstash Redis storage
+- **Deployable on Vercel**: reproducible Node 22 build + static site + serverless API + required persistent Upstash Redis storage
 
 ---
 
@@ -83,6 +85,12 @@ On every check AGENTKEY verifies:
 6. The agent is active and the permission was not revoked or superseded
 
 More detail is on the website at `/how-it-works` and `/docs`.
+
+## Product roadmap
+
+The public roadmap is available at `/roadmap`. AGENTKEY's current focus is to make the first real integration reliable: core owner and agent controls are available now, developer onboarding and usage visibility are next, and team access and self-serve billing are exploratory rather than promised delivery dates.
+
+AGENTKEY does not connect directly to an AI model. The agent carries a permission proof; the product that runs the agent keeps the verification API key on its server and calls `/api/v1/verify` before allowing the action.
 
 ---
 
@@ -181,7 +189,7 @@ agentkey/
 │   └── tsconfig.json
 ├── frontend/
 │   ├── src/
-│   │   ├── site/              # Marketing pages (Landing, HowItWorks, Pricing, Docs, FAQ, Contact, Privacy, Terms)
+│   │   ├── site/              # Marketing pages (Landing, HowItWorks, Pricing, Roadmap, Docs, FAQ, Contact, Privacy, Terms)
 │   │   ├── pages/             # Dashboard pages inside /app (Overview, Agents, Permissions, Logs, Developer API, Settings)
 │   │   ├── components/        # Layout, UI primitives, Brand, etc.
 │   │   ├── seo/site.ts        # Site URL, contact email, per-page metadata, route table
@@ -207,10 +215,10 @@ agentkey/
 
 ## Run it locally
 
-Requirements: **Node.js 20 or newer** (Node 22 recommended) and npm.
+Requirements: **Node.js 22.x** and npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -255,10 +263,10 @@ Everything is documented in [`.env.example`](.env.example). Real secrets are nev
 | `UPSTASH_REDIS_REST_URL` | `https://your-db.upstash.io` | **Required on Vercel** for data that lasts. Upstash Redis REST endpoint. |
 | `UPSTASH_REDIS_REST_TOKEN` | `AX…` | **Required on Vercel.** Upstash Redis REST token. |
 | `AGENTKEY_REDIS_KEY` | `agentkey:web2:db` | Optional Redis key name (default shown). |
-| `AGENTKEY_DATA_FILE` | `./backend/data/web2.json` | Optional local JSON file path. On Vercel overrides Redis and uses that file (only `/tmp` is writable). |
+| `AGENTKEY_DATA_FILE` | `./backend/data/web2.json` | Optional local JSON file path. Ignored on Vercel; production always requires Redis. |
 | `PORT` | `8788` | Local API server port. |
 
-On Vercel, the store is chosen automatically: Redis when both Upstash variables exist, otherwise `/tmp/agentkey-web2.json` (temporary — data is lost when the function restarts; a warning is logged).
+On Vercel, both Upstash variables are required. If either is missing, the API refuses to start rather than storing user data in temporary serverless storage. The static website can still build, but signup, login and verification will not work until persistent storage is configured.
 
 ---
 
@@ -328,7 +336,7 @@ If you connect through the Vercel Marketplace integration, these are often added
 1. Push the code to GitHub first (see above).
 2. Go to https://vercel.com/new → **Import Git Repository** → choose `agentkey`.
 3. Framework preset should be detected as **Vite** (or "Other"). `vercel.json` already defines:
-   - Install Command: `npm install`
+   - Install Command: `npm ci`
    - Build Command: `npm run build`
    - Output Directory: `frontend/dist`
 4. Before pressing Deploy, open **Environment Variables** and add (for Production, Preview and Development):
@@ -352,7 +360,7 @@ Do **not** set `VITE_API_URL` — leave it unset so the site calls the API on it
 3. Open `https://your-project.vercel.app/pricing` and `/docs`.
 4. Open `https://your-project.vercel.app/app` → **Explore the demo workspace**. Create an agent, issue a permission, press **Try verification** (approved) and change the resource to see a rejection.
 5. Create a real account, register an agent and issue a permission. Wait a minute, then sign in again: your data should still be there, which proves Redis is connected.
-6. Check Vercel → Project → **Logs** for `[agentkey] ... Falling back to ephemeral /tmp storage` — if you see that warning, the Upstash variables are missing or misspelled.
+6. Check Vercel → Project → **Logs** for storage configuration errors. If the variables are missing or misspelled, the API reports that persistent storage is not configured instead of silently losing account data.
 
 ### Step 4 — Updating the site later
 
@@ -374,7 +382,9 @@ Every push to your default branch (`main`) redeploys automatically. For manual d
 | Problem | Fix |
 | --- | --- |
 | `/api/...` returns 404 on Vercel | Make sure `api/index.ts` and `vercel.json` are committed at the repo root, and that the project was created from this repo (no Root Directory override). |
-| Data disappears after a while on Vercel | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` are not set. Add them in Vercel → Settings → Environment Variables and redeploy. |
+| Vercel build fails during install/build | Set the Vercel project Root Directory to the repository root, use Node.js 22.x, and keep the install/build/output settings from `vercel.json` (`npm ci`, `npm run build`, `frontend/dist`). |
+| API says persistent storage is not configured | Add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to Vercel for Production, Preview and Development, then redeploy. The API no longer falls back to temporary storage. |
+| Data disappears after a while on Vercel | Confirm Upstash is connected to the same deployment environment and that both Redis REST variables are present. |
 | "Invalid API key" after clicking Rotate key | Keys rotate immediately. Copy the new key from the Developer API page or Settings. |
 | Verification is rejected with "Authorization expired" | Issue a new permission — expiry was reached. |
 | "Replay detected: requestId already used" | Send a new unique `requestId` for each attempt (e.g. `crypto.randomUUID()`). |
