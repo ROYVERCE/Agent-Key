@@ -70,6 +70,7 @@ async function getAuth(): Promise<FirebaseAuthCompat> {
 
 function explainAuthError(error: unknown): Error {
   const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
+  if (!code && error instanceof Error) return error;
   const messages: Record<string, string> = {
     "auth/email-already-in-use": "An account with this email already exists. Sign in instead.",
     "auth/invalid-email": "Enter a valid email address.",
