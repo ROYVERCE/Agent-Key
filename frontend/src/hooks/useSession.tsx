@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type Account } from "../lib/api";
-import { createEmailAccount, signInWithEmail, signInWithGoogle } from "../lib/firebase";
+import { createEmailAccount, signInWithEmail, signInWithGoogle, signInWithGithub } from "../lib/firebase";
 
 const TOKEN_KEY = "agentkey.session";
 
@@ -11,6 +11,7 @@ interface SessionValue {
   signUp: (input: { email: string; password: string; displayName: string }) => Promise<void>;
   signIn: (input: { email: string; password: string }) => Promise<void>;
   signInGoogle: () => Promise<void>;
+  signInGithub: () => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   setAccount: (account: Account) => void;
