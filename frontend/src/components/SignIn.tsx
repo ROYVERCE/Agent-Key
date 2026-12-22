@@ -24,8 +24,8 @@ export default function SignIn() {
     setPassword("");
   }
 
-  function canContinue() {
-    if (mode === "up" && !acceptedTerms) {
+  function canContinue(requireConsent = false) {
+    if ((mode === "up" || requireConsent) && !acceptedTerms) {
       setError("Please read and accept the Terms of Service and Privacy Policy before creating an account.");
       return false;
     }
@@ -45,7 +45,7 @@ export default function SignIn() {
   }
 
   async function social(provider: "google" | "github") {
-    if (!canContinue()) return;
+    if (!canContinue(true)) return;
     setBusy(provider);
     setError(null);
     try {
@@ -120,13 +120,11 @@ export default function SignIn() {
             </div>
           </Field>
 
-          {mode === "up" && (
-            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
               <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
                 checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} />
-              <span>I have read and agree to the <Link className="text-accent-strong underline underline-offset-2" to="/terms" target="_blank">Terms of Service</Link> and <Link className="text-accent-strong underline underline-offset-2" to="/privacy" target="_blank">Privacy Policy</Link>. Required when creating an account or using Google/GitHub for the first time.</span>
-            </label>
-          )}
+              <span>I have read and agree to the <Link className="text-accent-strong underline underline-offset-2" to="/terms" target="_blank">Terms of Service</Link> and <Link className="text-accent-strong underline underline-offset-2" to="/privacy" target="_blank">Privacy Policy</Link>. Required when creating an account or using Google/GitHub. Required when creating an account or using Google/GitHub for the first time.</span>
+          </label>
 
           {error && <ErrorNote>{error}</ErrorNote>}
           <button className="btn-primary w-full" disabled={busy !== null}>
