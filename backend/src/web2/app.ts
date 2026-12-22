@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { checkPassword, hashPassword, id, issueProof, readProof, sha256, type ProofPayload } from "./crypto";
-import type { Store, User } from "./store";
+import { checkPassword, hashPassword, id, issueProof, readProof, sha256, type ProofPayload } from "./crypto.js";
+import type { Store, User } from "./store.js";
 
 const email = z.string().trim().email().max(120).transform((v) => v.toLowerCase());
 const password = z.string().min(8).max(200);
