@@ -40,7 +40,9 @@ export default function Privacy() {
       <Section id="processors" title="Who processes your data">
         <ul>
           <li><strong>Vercel Inc.</strong> hosts the website and runs the AGENTKEY API, and may process technical request data such as IP address to deliver them.</li>
-          <li><strong>Upstash Inc.</strong> provides the managed Redis database that stores AGENTKEY account profiles, agent records, permissions and logs.</li>\n          <li><strong>Google and GitHub.</strong> If you choose either sign-in option, the relevant provider authenticates you and shares the account information needed to sign you in.</li>\n          <li><strong>Google Firebase.</strong> Firebase Authentication manages sign-in credentials and verifies identity tokens for AGENTKEY.</li>
+          <li><strong>Upstash Inc.</strong> provides the managed Redis database that stores AGENTKEY account profiles, agent records, permissions and logs.</li>
+          <li><strong>Google and GitHub.</strong> If you choose either sign-in option, the relevant provider authenticates you and shares the account information needed to sign you in.</li>
+          <li><strong>Google Firebase.</strong> Firebase Authentication manages sign-in credentials and verifies identity tokens for AGENTKEY.</li>
           <li><strong>WhatsApp (Meta)</strong> processes messages only if you choose to contact us on WhatsApp, under its own terms.</li>
         </ul>
         <p>These providers may process data outside your country. We rely on their published safeguards.</p>
