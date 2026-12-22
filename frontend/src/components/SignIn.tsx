@@ -117,7 +117,7 @@ export default function SignIn() {
             <Field label="Password" hint="At least 8 characters. Firebase securely manages your password.">
               <div className="relative mt-1.5">
                 <input className={inputCls + " pr-12"} type={showPassword ? "text" : "password"} value={password}
-                  onChange={(e) => setPassword(e.target.value)} required minLength={8}
+                  onChange={(e) => setPassword(e.target.value)} required minLength={mode === "up" ? 8 : undefined}
                   autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="Enter your password" />
                 <button type="button" className="absolute inset-y-0 right-2 grid w-10 place-items-center text-muted hover:text-fg"
                   aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}
