@@ -26,7 +26,7 @@ export default function SignIn() {
 
   function canContinue(requireConsent = false) {
     if ((mode === "up" || requireConsent) && !acceptedTerms) {
-      setError("Please read and accept the Terms of Service and Privacy Policy before creating an account.");
+      setError("Please read and accept the Terms of Service and Privacy Policy before continuing.");
       return false;
     }
     return true;
@@ -123,7 +123,7 @@ export default function SignIn() {
           <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted">
               <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
                 checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} />
-              <span>I have read and agree to the <Link className="text-accent-strong underline underline-offset-2" to="/terms" target="_blank">Terms of Service</Link> and <Link className="text-accent-strong underline underline-offset-2" to="/privacy" target="_blank">Privacy Policy</Link>. Required when creating an account or using Google/GitHub. Required when creating an account or using Google/GitHub for the first time.</span>
+              <span>I have read and agree to the <Link className="text-accent-strong underline underline-offset-2" to="/terms" target="_blank">Terms of Service</Link> and <Link className="text-accent-strong underline underline-offset-2" to="/privacy" target="_blank">Privacy Policy</Link>. Required before creating an account or continuing with Google/GitHub.</span>
           </label>
 
           {error && <ErrorNote>{error}</ErrorNote>}
