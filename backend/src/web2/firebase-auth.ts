@@ -3,8 +3,6 @@ import { id, sha256 } from "./crypto.js";
 import type { Store } from "./store.js";
 import { publicUser } from "./public-user.js";
 
-
-
 export function firebaseAuthRoutes(store: Store) {
   const routes = new Hono();
 
