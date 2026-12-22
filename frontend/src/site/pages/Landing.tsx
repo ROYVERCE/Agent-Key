@@ -59,7 +59,7 @@ export default function Landing() {
           <p className="mt-6 text-sm text-muted">A normal web account with a free plan. No wallet, no test network, no token.</p>
         </div>
 
-        <div className="stage relative lg:mb-16">
+        <div className="stage hero-visual relative lg:mb-16">
           <Tilt max={4}><div className="neo p-3 sm:p-5"><HeroArt /></div></Tilt>
           <div className="depth mt-5 lg:absolute lg:-bottom-16 lg:-left-6 lg:mt-0" style={{ ["--d" as string]: 1.6 }}>
             <Tilt max={8}>
