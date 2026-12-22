@@ -1,15 +1,9 @@
 import { Hono } from "hono";
 import { id, sha256 } from "./crypto.js";
-import type { Store, User } from "./store.js";
+import type { Store } from "./store.js";
+import { publicUser } from "./public-user.js";
 
-const publicUser = (user: User) => ({
-  id: user.id,
-  email: user.email,
-  displayName: user.displayName,
-  ownerKey: user.ownerKey,
-  verifyApiKey: user.verifyApiKey,
-  createdAt: user.createdAt,
-});
+
 
 export function firebaseAuthRoutes(store: Store) {
   const routes = new Hono();
