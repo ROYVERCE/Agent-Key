@@ -93,14 +93,18 @@ export function openStore(file: string): Store {
       raw = readFileSync(file, "utf8");
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return empty();
-      throw new Error(`Could not read database file: ${file}`, { cause: error });
+      const wrapped = new Error(`Could not read database file: ${file}`);
+      (wrapped as Error & { cause?: unknown }).cause = error;
+      throw wrapped;
     }
     try {
       const parsed = JSON.parse(raw) as Db;
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object");
       return { ...empty(), ...parsed };
     } catch (error) {
-      throw new Error(`Database file is invalid: ${file}`, { cause: error });
+      const wrapped = new Error(`Database file is invalid: ${file}`);
+      (wrapped as Error & { cause?: unknown }).cause = error;
+      throw wrapped;
     }
   }
 
@@ -152,7 +156,9 @@ export function openRedisStore(opts: { url: string; token: string; key?: string 
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object");
       return { ...empty(), ...parsed };
     } catch (error) {
-      throw new Error(`Database record is invalid in Redis key "${key}"`, { cause: error });
+      const wrapped = new Error(`Database record is invalid in Redis key "${key}"`);
+      (wrapped as Error & { cause?: unknown }).cause = error;
+      throw wrapped;
     }
   }
 
