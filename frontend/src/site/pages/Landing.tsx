@@ -45,7 +45,7 @@ export default function Landing() {
   useSeo(metaForPath("/"));
   return (
     <>
-      <section className="grid items-center gap-10 py-6 lg:grid-cols-[1.05fr_1fr] lg:py-14" aria-labelledby="hero-h">
+      <section className="hero-enter grid items-center gap-10 py-6 lg:grid-cols-[1.05fr_1fr] lg:py-14" aria-labelledby="hero-h">
         <div>
           <h1 id="hero-h" className="text-4xl font-bold leading-[1.08] sm:text-5xl lg:text-6xl">Know which AI agent is acting, and exactly what it may do</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
@@ -59,7 +59,7 @@ export default function Landing() {
           <p className="mt-6 text-sm text-muted">A normal web account with a free plan. No wallet, no test network, no token.</p>
         </div>
 
-        <div className="stage relative lg:mb-16">
+        <div className="stage hero-visual relative lg:mb-16">
           <Tilt max={4}><div className="neo p-3 sm:p-5"><HeroArt /></div></Tilt>
           <div className="depth mt-5 lg:absolute lg:-bottom-16 lg:-left-6 lg:mt-0" style={{ ["--d" as string]: 1.6 }}>
             <Tilt max={8}>

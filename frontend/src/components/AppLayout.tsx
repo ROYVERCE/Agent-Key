@@ -67,6 +67,9 @@ export default function AppLayout() {
   }, [open]);
   const current = allItems.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to)))?.label ?? "Dashboard";
 
+  if (loading) return <div className="grid min-h-screen place-items-center"><Spinner label="Loading your workspace" /></div>;
+  if (!account) return <div className="relative min-h-screen overflow-hidden"><SpatialBackground /><main className="relative z-10 mx-auto flex min-h-screen w-full max-w-2xl items-center justify-center px-4 py-8"><SignIn /></main></div>;
+
   return (
     <div className="min-h-screen lg:pl-[18.5rem]">
       <a href="#main" className="skip-link btn-primary">Skip to content</a>
@@ -93,7 +96,7 @@ export default function AppLayout() {
       </header>
 
       <main id="main" tabIndex={-1} key={pathname} className="route-in mx-auto w-full max-w-6xl px-4 pb-32 pt-8 sm:px-6">
-        {loading ? <Spinner label="Checking session" /> : account ? <Outlet /> : <SignIn />}
+        <Outlet />
       </main>
       {account && <Fab />}
     </div>

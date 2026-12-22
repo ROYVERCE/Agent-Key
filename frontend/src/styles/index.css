@@ -107,6 +107,25 @@
   .sheet-in { animation: sheet-in .22s var(--ease) both; transform-origin: bottom right; }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 
+  .auth-card {
+    background: rgba(18, 25, 48, .88);
+    border: 1px solid rgba(140, 174, 255, .18);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .auth-social {
+    @apply flex min-h-[46px] w-full items-center justify-center gap-3 rounded-xl border border-line bg-raised/70 px-4 text-sm font-medium text-fg;
+    transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
+  }
+  .auth-social:hover:not(:disabled) { @apply border-accent/50 bg-raised; transform: translateY(-1px); }
+  .auth-social:disabled { @apply cursor-not-allowed opacity-55; }
+  .hero-enter > div:first-child { animation: hero-rise .7s var(--ease) both; }
+  .hero-enter > div:last-child { animation: hero-rise .85s var(--ease) .12s both; }
+  .hero-visual { animation: soft-float 7s ease-in-out infinite; }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes soft-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
   .skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; }
   .skip-link:focus { top: 12px; }
 }
