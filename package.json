@@ -5,7 +5,7 @@
   "description": "AGENTKEY — one owner account to register AI agents, issue scoped permissions and check every agent request before it runs.",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "workspaces": ["backend", "frontend"],
   "scripts": {

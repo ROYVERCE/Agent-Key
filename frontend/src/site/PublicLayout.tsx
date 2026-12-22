@@ -10,6 +10,7 @@ const links = [
   { to: "/how-it-works", label: "How it works" },
   { to: "/docs", label: "API docs" },
   { to: "/pricing", label: "Pricing" },
+  { to: "/roadmap", label: "Roadmap" },
   { to: "/faq", label: "FAQ" },
   { to: "/contact", label: "Contact" },
 ];
@@ -59,6 +60,7 @@ export default function PublicLayout() {
               <li><Link className="hover:text-fg" to="/how-it-works">How it works</Link></li>
               <li><Link className="hover:text-fg" to="/docs">API documentation</Link></li>
               <li><Link className="hover:text-fg" to="/pricing">Pricing</Link></li>
+              <li><Link className="hover:text-fg" to="/roadmap">Roadmap</Link></li>
               <li><Link className="hover:text-fg" to="/faq">FAQ</Link></li>
             </ul></nav>
           <nav aria-label="Legal"><h2 className="text-sm font-semibold">Legal</h2>

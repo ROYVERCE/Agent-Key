@@ -1,6 +1,9 @@
 import { createServer, type Server } from "node:http";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { openRedisStore } from "./store";
+import { openEnvStore, openRedisStore, openStore } from "./store";
 
 /** A tiny stand-in for the Upstash REST API: POST / with ["GET"|"SET", key, ...]. */
 function fakeUpstash(token: string) {
@@ -60,5 +63,29 @@ describe("Upstash Redis store", () => {
   it("fails loudly when the token is wrong", async () => {
     const store = openRedisStore({ url, token: "wrong", key: "test:db" });
     await expect(store.read()).rejects.toThrow(/Storage request failed/);
+  });
+
+  it("fails clearly instead of using ephemeral storage on Vercel", () => {
+    expect(() => openEnvStore("/tmp/agentkey.json", { VERCEL: "1" })).toThrow(/Persistent storage is not configured/);
+    expect(() => openEnvStore("/tmp/agentkey.json", { VERCEL: "1", UPSTASH_REDIS_REST_URL: url })).toThrow(/Persistent storage is not configured/);
+    expect(() => openEnvStore("/tmp/agentkey.json", { VERCEL: "1", AGENTKEY_DATA_FILE: "/tmp/agentkey.json" })).toThrow(/Persistent storage is not configured/);
+  });
+
+  it("does not turn a corrupt database file into a fresh empty database", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "agentkey-store-"));
+    const file = join(dir, "db.json");
+    try {
+      writeFileSync(file, "{broken");
+      await expect(openStore(file).read()).rejects.toThrow(/Database file is invalid/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not overwrite a corrupt Redis database record", async () => {
+    upstream.data.set("test:corrupt", "{broken");
+    const store = openRedisStore({ url, token, key: "test:corrupt" });
+    await expect(store.read()).rejects.toThrow(/Database record is invalid/);
+    expect(upstream.data.get("test:corrupt")).toBe("{broken");
   });
 });

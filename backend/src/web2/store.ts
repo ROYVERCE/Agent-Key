@@ -88,11 +88,19 @@ export function openStore(file: string): Store {
   mkdirSync(dirname(file), { recursive: true });
 
   function readFile(): Db {
+    let raw: string;
     try {
-      const parsed = JSON.parse(readFileSync(file, "utf8")) as Db;
+      raw = readFileSync(file, "utf8");
+    } catch (error) {
+      if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return empty();
+      throw new Error(`Could not read database file: ${file}`, { cause: error });
+    }
+    try {
+      const parsed = JSON.parse(raw) as Db;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object");
       return { ...empty(), ...parsed };
-    } catch {
-      return empty();
+    } catch (error) {
+      throw new Error(`Database file is invalid: ${file}`, { cause: error });
     }
   }
 
@@ -140,9 +148,11 @@ export function openRedisStore(opts: { url: string; token: string; key?: string 
     const raw = await command(["GET", key]);
     if (typeof raw !== "string" || !raw) return empty();
     try {
-      return { ...empty(), ...(JSON.parse(raw) as Partial<Db>) };
-    } catch {
-      return empty();
+      const parsed = JSON.parse(raw) as Partial<Db>;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object");
+      return { ...empty(), ...parsed };
+    } catch (error) {
+      throw new Error(`Database record is invalid in Redis key "${key}"`, { cause: error });
     }
   }
 
@@ -159,19 +169,21 @@ export function openRedisStore(opts: { url: string; token: string; key?: string 
 
 /**
  * Picks the store from environment variables:
- * - UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN → Upstash Redis (required on Vercel for data that lasts)
- * - AGENTKEY_DATA_FILE → JSON file
- * - on Vercel without Redis → /tmp JSON file (ephemeral, lost when the function instance restarts)
- * - otherwise → the local JSON file
+ * - on Vercel, UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN are required
+ * - elsewhere, Upstash Redis can be selected with both REST variables
+ * - AGENTKEY_DATA_FILE selects a local JSON file
+ * - otherwise, use the supplied local JSON file
  */
 export function openEnvStore(localFile: string, env: Record<string, string | undefined> = process.env): Store {
   const url = env.UPSTASH_REDIS_REST_URL;
   const token = env.UPSTASH_REDIS_REST_TOKEN;
+  if (env.VERCEL) {
+    if (!url || !token) {
+      throw new Error("Persistent storage is not configured. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel.");
+    }
+    return openRedisStore({ url, token, key: env.AGENTKEY_REDIS_KEY });
+  }
   if (url && token) return openRedisStore({ url, token, key: env.AGENTKEY_REDIS_KEY });
   if (env.AGENTKEY_DATA_FILE) return openStore(env.AGENTKEY_DATA_FILE);
-  if (env.VERCEL) {
-    console.warn("[agentkey] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are not set. Falling back to ephemeral /tmp storage; data will not last.");
-    return openStore("/tmp/agentkey-web2.json");
-  }
   return openStore(localFile);
 }
