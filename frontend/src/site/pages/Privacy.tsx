@@ -15,12 +15,12 @@ export default function Privacy() {
       </Section>
       <Section id="collect" title="What we collect">
         <ul>
-          <li><strong>Account.</strong> When you sign in, we store your email, a display name, a password hash, an owner key and a verification key.</li>
+          <li><strong>Account.</strong> Firebase Authentication processes your email address and sign-in credentials. AGENTKEY receives a Firebase account identifier, email address and display name, then stores the account profile, owner key and verification key. AGENTKEY does not receive or store your raw password.</li>
           <li><strong>Agent and permission records.</strong> Agent names and descriptions, the permissions you issue, and the proofs that let a product check them.</li>
           <li><strong>Verification logs.</strong> When a service checks one of your agents: time, agent ID, requested action and resource, result, reason, and a request ID. Logs contain no signatures or policy contents.</li>
           <li><strong>Messages you send us.</strong> Your name, email and message if you use the contact form.</li>
         </ul>
-        <p>We store a password hash so you can sign in. Do not put personal information or secrets in agent names or descriptions.</p>
+        <p>You may sign in using email and password, Google or GitHub. If you choose a social provider, that provider shares the account information permitted by your provider settings and Firebase. Do not put personal information or secrets in agent names or descriptions.</p>
       </Section>
       <Section id="storage" title="Where records are stored">
         <p>Accounts, agents, permissions, logs and contact messages are stored in a managed Redis database (Upstash) used by the AGENTKEY API, which runs as a serverless function on Vercel. They are not written to a public blockchain. A product that you give a verification key can ask whether a permission is valid. It does not receive your password.</p>
@@ -40,7 +40,7 @@ export default function Privacy() {
       <Section id="processors" title="Who processes your data">
         <ul>
           <li><strong>Vercel Inc.</strong> hosts the website and runs the AGENTKEY API, and may process technical request data such as IP address to deliver them.</li>
-          <li><strong>Upstash Inc.</strong> provides the managed Redis database that stores the records described above.</li>
+          <li><strong>Upstash Inc.</strong> provides the managed Redis database that stores AGENTKEY account profiles, agent records, permissions and logs.</li>\n          <li><strong>Google and GitHub.</strong> If you choose either sign-in option, the relevant provider authenticates you and shares the account information needed to sign you in.</li>\n          <li><strong>Google Firebase.</strong> Firebase Authentication manages sign-in credentials and verifies identity tokens for AGENTKEY.</li>
           <li><strong>WhatsApp (Meta)</strong> processes messages only if you choose to contact us on WhatsApp, under its own terms.</li>
         </ul>
         <p>These providers may process data outside your country. We rely on their published safeguards.</p>
@@ -53,7 +53,7 @@ export default function Privacy() {
         <p>Account, agent and permission records are kept while your account is active. Verification logs and contact messages are kept for up to 12 months after they were created or last answered.</p>
       </Section>
       <Section id="security" title="Security">
-        <p>Each account can only read its own agents, permissions and logs. Passwords are stored as hashes, and the signing secret used for proofs is never sent to the browser. Verification keys and session tokens are stored as hashes or kept server-side. No system is perfectly secure, and AGENTKEY has not been professionally audited.</p>
+        <p>Each account can only read its own agents, permissions and logs. Authentication passwords are handled by Firebase and are not stored by AGENTKEY. The signing secret used for proofs is never sent to the browser. Verification keys and session tokens are stored as hashes or kept server-side. No system is perfectly secure, and AGENTKEY has not been professionally audited.</p>
       </Section>
       <Section id="rights" title="Your rights">
         <p>Depending on where you live, you may have the right to access, correct, delete, restrict or object to our use of your data, and to receive a copy of it. To use these rights, <Link className="text-accent-strong underline" to="/contact">contact us</Link> or email <a className="text-accent-strong underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You may also complain to your local data protection authority.</p>
