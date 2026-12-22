@@ -2,6 +2,7 @@ type FirebaseAuthResult = { idToken: string; localId: string; email: string; dis
 
 interface FirebaseProvider {
   setCustomParameters(parameters: Record<string, string>): void;
+  addScope(scope: string): void;
 }
 interface FirebaseUser {
   email: string | null;
