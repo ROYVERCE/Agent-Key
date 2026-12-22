@@ -57,6 +57,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const result = await signInWithGoogle();
       await adoptFirebaseToken(result.idToken);
     },
+    signInGithub: async () => {
+      const result = await signInWithGithub();
+      await adoptFirebaseToken(result.idToken);
+    },
     signOut: async () => {
       if (token) await api("/api/v1/auth/signout", { method: "POST", token }).catch(() => undefined);
       localStorage.removeItem(TOKEN_KEY);
