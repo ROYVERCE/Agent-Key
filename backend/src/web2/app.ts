@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { checkPassword, hashPassword, id, issueProof, readProof, sha256, type ProofPayload } from "./crypto.js";
 import type { Store, User } from "./store.js";
+import { firebaseAuthRoutes } from "./firebase-auth.js";
 
 const email = z.string().trim().email().max(120).transform((v) => v.toLowerCase());
 const password = z.string().min(8).max(200);
@@ -126,6 +127,7 @@ export async function decide(store: Store, apiKey: string, body: unknown, nowSec
 
 export function createWebApp(store: Store, now: () => number = () => Math.floor(Date.now() / 1000)) {
   const app = new Hono();
+  app.route("/api/v1/auth", firebaseAuthRoutes(store));
   app.use("*", cors());
   app.get("/health", (c) => c.json({ ok: true, mode: "web2" }));
   app.use("/api/*", bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.json({ error: "Request too large" }, 413) }));

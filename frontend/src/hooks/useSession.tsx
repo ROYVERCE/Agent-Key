@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type Account } from "../lib/api";
+import { createEmailAccount, signInWithEmail, signInWithGoogle } from "../lib/firebase";
 
 const TOKEN_KEY = "agentkey.session";
 
@@ -7,10 +8,9 @@ interface SessionValue {
   loading: boolean;
   token: string | null;
   account: Account | null;
-  error: string | null;
-  signUp: (input: { email: string; password: string; displayName?: string }) => Promise<void>;
+  signUp: (input: { email: string; password: string; displayName: string }) => Promise<void>;
   signIn: (input: { email: string; password: string }) => Promise<void>;
-  startDemo: () => Promise<void>;
+  signInGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   setAccount: (account: Account) => void;
@@ -22,7 +22,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
   const [account, setAccount] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const current = localStorage.getItem(TOKEN_KEY);
@@ -36,19 +35,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     refresh().catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); setAccount(null); }).finally(() => setLoading(false));
   }, [refresh]);
 
-  const adopt = useCallback(async (path: string, body?: { email: string; password: string; displayName?: string }) => {
-    setError(null);
-    const data = await api<{ token: string; user: Account }>(path, body ? { body } : { method: "POST" });
+  const adoptFirebaseToken = useCallback(async (idToken: string) => {
+    const data = await api<{ token: string; user: Account }>("/api/v1/auth/firebase", { body: { idToken } });
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
     setAccount(data.user);
   }, []);
 
   const value = useMemo<SessionValue>(() => ({
-    loading, token, account, error,
-    signUp: (input) => adopt("/api/v1/auth/signup", input),
-    signIn: (input) => adopt("/api/v1/auth/signin", input),
-    startDemo: () => adopt("/api/v1/auth/demo"),
+    loading, token, account,
+    signUp: async ({ email, password, displayName }) => {
+      const result = await createEmailAccount(email, password, displayName);
+      await adoptFirebaseToken(result.idToken);
+    },
+    signIn: async ({ email, password }) => {
+      const result = await signInWithEmail(email, password);
+      await adoptFirebaseToken(result.idToken);
+    },
+    signInGoogle: async () => {
+      const result = await signInWithGoogle();
+      await adoptFirebaseToken(result.idToken);
+    },
     signOut: async () => {
       if (token) await api("/api/v1/auth/signout", { method: "POST", token }).catch(() => undefined);
       localStorage.removeItem(TOKEN_KEY);
@@ -57,7 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     refresh,
     setAccount,
-  }), [loading, token, account, error, adopt, refresh]);
+  }), [loading, token, account, adoptFirebaseToken, refresh]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

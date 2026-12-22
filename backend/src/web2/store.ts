@@ -5,6 +5,7 @@ export interface User {
   id: string;
   email: string;
   passwordHash: string;
+  firebaseUid?: string;
   displayName: string;
   ownerKey: string;
   verifyApiKey: string;

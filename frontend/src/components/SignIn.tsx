@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Bot, FileCheck2, KeyRound, LockKeyhole, ShieldOff, Sparkles, TerminalSquare } from "lucide-react";
+import { ArrowRight, Bot, Eye, EyeOff, FileCheck2, KeyRound, LockKeyhole, ShieldOff, TerminalSquare } from "lucide-react";
 import { ErrorNote, Field, inputCls } from "./ui";
 import { useSession } from "../hooks/useSession";
 import { errorMessage } from "../lib/format";
@@ -12,12 +12,13 @@ const controls = [
 ];
 
 export default function SignIn() {
-  const { signIn, signUp, startDemo } = useSession();
+  const { signIn, signUp, signInGoogle } = useSession();
   const [mode, setMode] = useState<"in" | "up">("up");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [busy, setBusy] = useState<"form" | "demo" | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState<"form" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function switchMode(next: "in" | "up") {
@@ -39,11 +40,11 @@ export default function SignIn() {
     }
   }
 
-  async function demo() {
-    setBusy("demo");
+  async function googleSignIn() {
+    setBusy("google");
     setError(null);
     try {
-      await startDemo();
+      await signInGoogle();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -66,7 +67,6 @@ export default function SignIn() {
             This account is the single control plane for every agent you register. One unique owner key signs each permission,
             and every pause or revoke takes effect on the very next check.
           </p>
-
           <ul className="mt-7 space-y-2.5">
             {controls.map((c) => (
               <li key={c.text} className="neo-inset flex items-center gap-3 px-4 py-3 text-sm">
@@ -75,7 +75,6 @@ export default function SignIn() {
               </li>
             ))}
           </ul>
-
           <div className="neo-inset mt-7 flex items-center gap-3 px-4 py-3.5">
             <LockKeyhole size={17} className="shrink-0 text-accent-strong" aria-hidden />
             <div className="min-w-0">
@@ -87,55 +86,54 @@ export default function SignIn() {
 
         <section aria-labelledby="auth-h" className="p-6 sm:p-8 lg:p-10">
           <div className="neo-inset grid grid-cols-2 gap-1 p-1" role="group" aria-label="Sign-in mode">
-            {([["up", "Create account"], ["in", "Sign in"]] as const).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={mode === value}
+            {([[ "up", "Create account" ], [ "in", "Sign in" ]] as const).map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={mode === value}
                 className={`min-h-[40px] rounded-[11px] px-3 text-sm font-medium transition-all duration-300 ease-smooth ${mode === value ? "bg-raised text-fg shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" : "text-muted hover:text-fg"}`}
-                onClick={() => switchMode(value)}
-              >
-                {label}
-              </button>
+                onClick={() => switchMode(value)}>{label}</button>
             ))}
           </div>
 
-          <h2 id="auth-h" className="mt-7 text-2xl font-bold">{mode === "up" ? "Create your owner sign-in" : "Welcome back"}</h2>
+          <h2 id="auth-h" className="mt-7 text-2xl font-bold">{mode === "up" ? "Create your owner account" : "Welcome back"}</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            {mode === "up"
-              ? "Email and password. No wallet, no test network, no token."
-              : "Sign in to manage the agents, permissions and verification logs on this account."}
+            {mode === "up" ? "Use Google or create an account with your email and password." : "Sign in to manage your agents, permissions and verification logs."}
           </p>
 
-          <form onSubmit={submit} className="mt-6 space-y-4">
+          <button type="button" className="btn-quiet mt-6 w-full" disabled={busy !== null} onClick={() => void googleSignIn()}>
+            {busy === "google" ? "Connecting to Google…" : <><span aria-hidden className="text-base font-semibold">G</span> Continue with Google</>}
+          </button>
+          <div className="mt-5 flex items-center gap-3 text-xs text-muted" aria-hidden>
+            <span className="h-px flex-1 bg-line" /> or use email <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <form onSubmit={submit} className="mt-5 space-y-4">
             {mode === "up" && (
-              <Field label="Display name" hint="Shown only to you in this dashboard.">
-                <input className={inputCls} value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={64} autoComplete="name" placeholder="Ada Lovelace" />
+              <Field label="Display name" hint="Shown in your dashboard.">
+                <input className={inputCls} value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={64} autoComplete="name" placeholder="Your name" />
               </Field>
             )}
             <Field label="Email">
               <input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@company.com" />
             </Field>
-            <Field label="Password" hint="At least 8 characters. Stored only as a hash on the AGENTKEY server.">
-              <input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="••••••••" />
+            <Field label="Password" hint="At least 8 characters. Firebase securely manages your password.">
+              <div className="relative mt-1.5">
+                <input className={inputCls + " pr-12"} type={showPassword ? "text" : "password"} value={password}
+                  onChange={(e) => setPassword(e.target.value)} required minLength={mode === "up" ? 8 : undefined}
+                  autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="Enter your password" />
+                <button type="button" className="absolute inset-y-0 right-2 grid w-10 place-items-center text-muted hover:text-fg"
+                  aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}
+                  onClick={() => setShowPassword((value) => !value)}>
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
             </Field>
             {error && <ErrorNote>{error}</ErrorNote>}
             <button className="btn-primary w-full" disabled={busy !== null}>
-              {busy === "form" ? "Please wait" : mode === "up" ? "Create owner account" : "Sign in"}
+              {busy === "form" ? "Please wait…" : mode === "up" ? "Create account" : "Sign in"}
               {busy === null && <ArrowRight size={16} aria-hidden />}
             </button>
           </form>
-
-          <div className="mt-6 flex items-center gap-3 text-xs text-muted" aria-hidden>
-            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <button type="button" className="btn-quiet mt-6 w-full" disabled={busy !== null} onClick={() => void demo()}>
-            <Sparkles size={16} className="text-accent-strong" aria-hidden />
-            {busy === "demo" ? "Preparing your workspace" : "Explore the demo workspace"}
-          </button>
-          <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-            Opens a ready account with two agents, two permissions and sample verification logs. No signup needed.
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+            Your sign-in is managed by Firebase Authentication. AGENTKEY never stores your raw password.
           </p>
         </section>
       </div>
