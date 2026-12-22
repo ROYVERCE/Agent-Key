@@ -119,7 +119,8 @@ async function signInWithProvider(providerName: "google" | "github") {
     const provider = providerName === "google"
       ? new window.firebase!.auth.GoogleAuthProvider()
       : new window.firebase!.auth.GithubAuthProvider();
-    if (providerName === "google") provider.setCustomParameters({ prompt: "select_account" });\n    if (providerName === "github") provider.addScope("user:email");
+    if (providerName === "google") provider.setCustomParameters({ prompt: "select_account" });
+    if (providerName === "github") provider.addScope("user:email");
     return tokenFrom(await auth.signInWithPopup(provider));
   } catch (error) { throw explainAuthError(error); }
 }
