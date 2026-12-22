@@ -5,6 +5,7 @@ import { z } from "zod";
 import { checkPassword, hashPassword, id, issueProof, readProof, sha256, type ProofPayload } from "./crypto.js";
 import type { Store, User } from "./store.js";
 import { firebaseAuthRoutes } from "./firebase-auth.js";
+import { publicUser } from "./public-user.js";
 
 const email = z.string().trim().email().max(120).transform((v) => v.toLowerCase());
 const password = z.string().min(8).max(200);
@@ -57,14 +58,7 @@ export interface Decision {
   consumeRequestId: boolean;
 }
 
-const publicUser = (user: User) => ({
-  id: user.id,
-  email: user.email,
-  displayName: user.displayName,
-  ownerKey: user.ownerKey,
-  verifyApiKey: user.verifyApiKey,
-  createdAt: user.createdAt,
-});
+
 
 async function sessionUser(store: Store, header: string | undefined) {
   const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : "";
