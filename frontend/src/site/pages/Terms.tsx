@@ -17,7 +17,10 @@ export default function Terms() {
       <Section id="account" title="Your account and your responsibility">
         <p>Your AGENTKEY account controls every agent registered to it. You may sign in using email and password, Google or GitHub. Authentication credentials are handled by Firebase Authentication and the selected identity provider; do not share your passwords or verification keys. You are responsible for the permissions you issue and for revoking the ones you no longer want. You must provide accurate account information and protect access to the email or social account used to sign in.</p>
       </Section>
-      <Section id="providers" title="Third-party sign-in providers">\n        <p>Google and GitHub sign-in are optional. If you choose one, your use of that provider is also subject to its own terms and privacy policy. AGENTKEY does not control those third-party services or their availability. You can use email and password instead.</p>\n      </Section>\n      <Section id="plans" title="Plans and payment">
+      <Section id="providers" title="Third-party sign-in providers">
+        <p>Google and GitHub sign-in are optional. If you choose one, your use of that provider is also subject to its own terms and privacy policy. AGENTKEY does not control those third-party services or their availability. You can use email and password instead.</p>
+      </Section>
+      <Section id="plans" title="Plans and payment">
         <p>The Free plan can be used at no cost. Paid plans (Starter and Pro) are described on the <Link className="text-accent-strong underline" to="/pricing">Pricing page</Link>. During early access paid plans are activated manually after you contact us, and no automatic charges are made through the website. We will tell you the price before activating anything. Plan limits are applied by hand during early access and may be adjusted with notice.</p>
       </Section>
       <Section id="use" title="Acceptable use">
