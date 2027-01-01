@@ -48,9 +48,21 @@ function loadScript(src: string): Promise<void> {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
     if (existing?.dataset.loaded === "true") { resolve(); return; }
     const script = existing ?? document.createElement("script");
-    const loaded = () => { script.dataset.loaded = "true"; resolve(); };
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      script.removeEventListener("load", loaded);
+      script.removeEventListener("error", failed);
+      if (error) reject(error);
+      else { script.dataset.loaded = "true"; resolve(); }
+    };
+    const loaded = () => finish();
+    const failed = () => finish(new Error("Firebase authentication could not load. Check your internet connection."));
+    const timer = window.setTimeout(() => finish(new Error("Firebase took too long to load. Check your connection and try again.")), 12_000);
     script.addEventListener("load", loaded, { once: true });
-    script.addEventListener("error", () => reject(new Error("Firebase authentication could not load. Check your internet connection.")), { once: true });
+    script.addEventListener("error", failed, { once: true });
     if (!existing) { script.src = src; script.async = true; document.head.appendChild(script); }
   });
 }
