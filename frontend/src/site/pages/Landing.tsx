@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "../../lib/api";
 import { BadgeCheck, Bot, Check, Code2, EyeOff, FileCheck2, Headset, Hourglass, Landmark, PenLine, Scale, ShieldCheck, ShieldOff, ShoppingBag, Clock, Sparkles, Stethoscope, Undo2 } from "lucide-react";
 import HeroArt from "../../components/HeroArt";
 import Tilt from "../../components/Tilt";
@@ -43,6 +45,22 @@ const snippet = `POST /api/v1/verify
 
 export default function Landing() {
   useSeo(metaForPath("/"));
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistState, setWaitlistState] = useState<"idle" | "sending" | "joined" | "error">("idle");
+  const [waitlistError, setWaitlistError] = useState("");
+  async function joinWaitlist(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setWaitlistState("sending");
+    setWaitlistError("");
+    try {
+      await api<{ ok: boolean }>("/api/v1/waitlist", { body: { email: waitlistEmail } });
+      setWaitlistState("joined");
+      setWaitlistEmail("");
+    } catch (error) {
+      setWaitlistState("error");
+      setWaitlistError(error instanceof Error ? error.message : "Could not join the waitlist. Please try again.");
+    }
+  }
   return (
     <>
       <section className="hero-enter grid items-center gap-10 py-6 lg:grid-cols-[1.05fr_1fr] lg:py-14" aria-labelledby="hero-h">
@@ -192,6 +210,30 @@ export default function Landing() {
           <Link to="/faq" className="btn-quiet">All questions</Link>
         </div>
         <div className="mt-8 max-w-3xl"><Accordion items={FAQS.slice(0, 4)} idPrefix="home-faq" /></div>
+      </section>
+
+      <section id="waitlist" className="neo mt-24 p-6 sm:p-10" aria-labelledby="waitlist-h">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[.18em] text-accent-strong">Early access</p>
+          <h2 id="waitlist-h" className="mt-3 text-3xl font-bold sm:text-4xl">Be first to try AGENTKEY</h2>
+          <p className="mt-3 leading-relaxed text-muted">Join the waitlist for product updates and early access. One email is enough.</p>
+          {waitlistState === "joined" ? (
+            <div className="neo-inset mx-auto mt-7 max-w-lg rounded-2xl px-5 py-4 text-sm font-medium text-accent-strong" role="status">
+              You’re on the waitlist. We’ll be in touch when early access is ready.
+            </div>
+          ) : (
+            <form onSubmit={joinWaitlist} className="mx-auto mt-7 flex max-w-lg flex-col gap-3 sm:flex-row">
+              <label className="sr-only" htmlFor="waitlist-email">Email address</label>
+              <input id="waitlist-email" className="field min-w-0 flex-1" type="email" required maxLength={120}
+                autoComplete="email" placeholder="you@example.com" value={waitlistEmail}
+                onChange={(event) => setWaitlistEmail(event.target.value)} />
+              <button className="btn-primary shrink-0" type="submit" disabled={waitlistState === "sending"}>
+                {waitlistState === "sending" ? "Joining…" : "Join the waitlist"}
+              </button>
+            </form>
+          )}
+          {waitlistState === "error" && <p className="mt-3 text-sm text-red-300" role="alert">{waitlistError}</p>}
+        </div>
       </section>
 
       <section className="glass mt-24 rounded-3xl p-8 text-center sm:p-14" aria-labelledby="cta-h">
