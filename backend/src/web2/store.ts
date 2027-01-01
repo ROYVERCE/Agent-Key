@@ -73,6 +73,7 @@ export interface Db {
   permissions: Permission[];
   logs: VerifyLog[];
   contactMessages: ContactMessage[];
+  waitlistEmails: string[];
   /** Request ids that have already been approved. */
   usedRequestIds: string[];
 }
@@ -82,7 +83,7 @@ export interface Store {
   update<T>(fn: (db: Db) => T | Promise<T>): Promise<T>;
 }
 
-const empty = (): Db => ({ users: [], sessions: [], agents: [], permissions: [], logs: [], contactMessages: [], usedRequestIds: [] });
+const empty = (): Db => ({ users: [], sessions: [], agents: [], permissions: [], logs: [], contactMessages: [], waitlistEmails: [], usedRequestIds: [] });
 
 /** JSON file store. Used in local development and tests. */
 export function openStore(file: string): Store {

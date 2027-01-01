@@ -51,6 +51,8 @@ const endpointRows: [string, string, string, string][] = [
   ["POST", "/api/v1/auth/signup", "None", "Body: email, password (at least 8 characters), optional displayName. Creates one owner account and returns a session token."],
   ["POST", "/api/v1/auth/signin", "None", "Body: email, password. Returns a session token."],
   ["POST", "/api/v1/auth/demo", "None", "Creates a throwaway workspace with two agents, two permissions and two logs. Returns a session token."],
+  ["POST", "/api/v1/auth/firebase", "Firebase ID token", "Exchanges a verified Firebase email, Google or GitHub sign-in for an AGENTKEY session token."],
+  ["POST", "/api/v1/waitlist", "None", "Adds a valid email address to the early-access waitlist. Duplicate addresses do not create duplicate entries."],
   ["POST", "/api/v1/auth/signout", "Bearer token", "Ends the current session."],
   ["GET / PATCH", "/api/v1/me", "Bearer token", "Reads the account, or changes displayName."],
   ["POST", "/api/v1/me/rotate-key", "Bearer token", "Replaces the verification API key. Any old key stops working immediately."],
@@ -167,7 +169,7 @@ export default function Docs() {
           </p>
           <div className="mt-6 grid gap-5 md:grid-cols-3" aria-label="The three parts">
             {[
-              [UserRound, "You are the owner", "You sign in once with email and password. That account is the only thing that can register agents, hand out badges and take them back."],
+              [UserRound, "You are the owner", "You sign in once with email and password, Google or GitHub. That account is the only thing that can register agents, hand out badges and take them back."],
               [Bot, "Your AI agent is the visitor", "Each agent gets an ID and a cut-out badge, called a proof. The badge is signed by AGENTKEY and names one action, one resource and an expiry."],
               [Server, "The product is the guard", "Before a clinic app, bank or storefront lets the agent act, it sends the badge to AGENTKEY and asks: is this allowed right now?"],
             ].map(([I, t, d]) => {

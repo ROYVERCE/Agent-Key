@@ -59,9 +59,11 @@ export function permissionState(agent: Agent | undefined, permission: Permission
   return "active";
 }
 
+export class ApiError extends Error { constructor(message: string, readonly status: number) { super(message); this.name = "ApiError"; } }
+
 async function parse(res: Response) {
   const data = await res.json().catch(() => ({})) as { error?: string; reason?: string };
-  if (!res.ok) throw new Error(data.error || data.reason || `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(data.error || data.reason || `Request failed (${res.status})`, res.status);
   return data;
 }
 
@@ -69,12 +71,25 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   const headers: Record<string, string> = {};
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.token) headers.authorization = `Bearer ${opts.token}`;
-  const res = await fetch(`${base}${path}`, {
-    method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
-    headers,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-  });
-  return parse(res) as Promise<T>;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12_000);
+  try {
+    const res = await fetch(`${base}${path}`, {
+      method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
+      headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    return await parse(res) as T;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("The server took too long to respond. Check your connection and try again.");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 export async function verifyCall(input: { apiKey: string; requestId: string; agentId: string; action: string; resource: string; proof: string; amountUsd?: number }) {

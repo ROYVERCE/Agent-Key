@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, type Account } from "../lib/api";
+import { api, ApiError, type Account } from "../lib/api";
 import { createEmailAccount, signInWithEmail, signInWithGoogle, signInWithGithub } from "../lib/firebase";
 
 const TOKEN_KEY = "agentkey.session";
@@ -33,7 +33,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refresh().catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); setAccount(null); }).finally(() => setLoading(false));
+    refresh().catch((error: unknown) => {
+      // Clear expired sessions, but preserve a valid token during temporary network failures.
+      if (error instanceof ApiError && error.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        setToken(null);
+      }
+      setAccount(null);
+    }).finally(() => setLoading(false));
   }, [refresh]);
 
   const adoptFirebaseToken = useCallback(async (idToken: string) => {

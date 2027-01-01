@@ -40,6 +40,7 @@ const verifySchema = z.object({
   amountUsd: z.number().min(0).max(1_000_000).optional(),
   proof: z.string().min(20).max(8000),
 });
+const waitlistSchema = z.object({ email });
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email,
@@ -236,6 +237,18 @@ export function createWebApp(store: Store, now: () => number = () => Math.floor(
     });
 
     return c.json({ token, user: publicUser(user) }, 201);
+  });
+
+  app.post("/api/v1/waitlist", async (c) => {
+    const parsed = waitlistSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "Enter a valid email address." }, 400);
+    const address = parsed.data.email;
+    let alreadyJoined = false;
+    await store.update((db) => {
+      if (db.waitlistEmails.includes(address)) { alreadyJoined = true; return; }
+      db.waitlistEmails.push(address);
+    });
+    return c.json({ ok: true, alreadyJoined }, alreadyJoined ? 200 : 201);
   });
 
   app.post("/api/v1/contact", async (c) => {

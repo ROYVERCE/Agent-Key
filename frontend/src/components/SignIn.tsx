@@ -76,20 +76,24 @@ export default function SignIn() {
             className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${mode === "up" ? "bg-raised text-fg shadow-sm" : "text-muted hover:text-fg"}`}>Create account</button>
         </div>
 
-        <div className="mt-5 grid gap-3">
-          <button type="button" className="auth-social" disabled={busy !== null} onClick={() => void social("google")}>
-            <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/>
-              <path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
-              <path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
-              <path fill="#1976D2" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3Z"/>
-            </svg>
-            <span>{busy === "google" ? "Connecting…" : "Continue with Google"}</span>
-          </button>
-          <button type="button" className="auth-social" disabled={busy !== null} onClick={() => void social("github")}>
-            <Github size={19} aria-hidden />
-            <span>{busy === "github" ? "Connecting…" : "Continue with GitHub"}</span>
-          </button>
+        <div className="mt-5 rounded-2xl border border-line bg-ink/25 p-2" role="group" aria-label="Continue with a social account">
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="auth-social !min-h-[42px] !gap-0 !px-2" disabled={busy !== null}
+              aria-label="Continue with Google" title="Continue with Google" onClick={() => void social("google")}>
+              <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/>
+                <path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
+                <path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
+                <path fill="#1976D2" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3Z"/>
+              </svg>
+              <span className="sr-only">{busy === "google" ? "Connecting to Google" : "Google"}</span>
+            </button>
+            <button type="button" className="auth-social !min-h-[42px] !gap-0 !px-2" disabled={busy !== null}
+              aria-label="Continue with GitHub" title="Continue with GitHub" onClick={() => void social("github")}>
+              <Github size={19} aria-hidden />
+              <span className="sr-only">{busy === "github" ? "Connecting to GitHub" : "GitHub"}</span>
+            </button>
+          </div>
         </div>
 
         <div className="my-5 flex items-center gap-3 text-xs text-muted" aria-hidden>
