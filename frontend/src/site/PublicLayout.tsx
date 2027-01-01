@@ -33,7 +33,7 @@ export default function PublicLayout() {
             {links.map((l) => <NavLink key={l.to} to={l.to} className={navCls}>{l.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/app" className="btn-primary">Launch app</Link>
+            <Link to="/app" className="btn-primary !min-h-[40px] !px-3 text-xs sm:!px-4 sm:text-sm"><span className="sm:hidden">Launch</span><span className="hidden sm:inline">Launch app</span></Link>
             <button className="btn-quiet !px-3 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
               {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
             </button>
